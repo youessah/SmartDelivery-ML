@@ -29,236 +29,195 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SmartDelivery ML - Prediction du risque de retard</title>
+  <title>SmartDelivery ML — Prédiction du risque de retard</title>
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #f8fafc;
+      --bg-accent: #eef2ff;
       --card: #ffffff;
       --text: #0f172a;
-      --muted: #475569;
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
-      --border: #cbd5e1;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --border: #e2e8f0;
+      --input-border: #cbd5e1;
       --danger-bg: #fef2f2;
-      --danger-border: #dc2626;
+      --danger-border: #ef4444;
       --danger-text: #991b1b;
       --ok-bg: #f0fdf4;
-      --ok-border: #16a34a;
+      --ok-border: #22c55e;
       --ok-text: #166534;
       --warn-bg: #fffbeb;
-      --warn-border: #d97706;
+      --warn-border: #f59e0b;
       --warn-text: #92400e;
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: var(--bg);
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, var(--bg-accent) 0%, var(--bg) 45%);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
+      min-height: 100vh;
     }
-    .container {
-      max-width: 980px;
-      margin: 28px auto;
-      padding: 0 18px;
-    }
+    .container { max-width: 1080px; margin: 0 auto; padding: 28px 20px 48px; }
     header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #312e81 60%, #4338ca 100%);
       color: #ffffff;
-      padding: 22px 26px;
-      border-radius: 12px;
-      margin-bottom: 18px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
-    }
-    header h1 { margin: 0 0 6px; font-size: 1.45rem; }
-    header p { margin: 0; color: #cbd5e1; font-size: 0.94rem; }
-    .notice {
-      background: var(--warn-bg);
-      border-left: 4px solid var(--warn-border);
-      color: var(--warn-text);
-      padding: 10px 14px;
-      border-radius: 8px;
-      margin-bottom: 18px;
-      font-size: 0.9rem;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 18px;
-      align-items: start;
-    }
-    @media (max-width: 820px) {
-      .grid { grid-template-columns: 1fr; }
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 20px 22px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
-    }
-    .card h2 {
-      margin: 0 0 14px;
-      font-size: 1.12rem;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 8px;
-    }
-    .presets {
+      padding: 24px 28px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-md);
       display: flex;
+      justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 16px;
     }
+    .brand { display: flex; flex-direction: column; gap: 4px; }
+    header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+    header p { margin: 0; color: #c7d2fe; font-size: 0.92rem; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 7px 14px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 600; color: #f8fafc;
+      backdrop-filter: blur(6px);
+    }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+    .notice {
+      background: var(--warn-bg); border: 1px solid #fde68a;
+      border-left: 4px solid var(--warn-border); color: var(--warn-text);
+      padding: 12px 16px; border-radius: 10px; margin-bottom: 22px;
+      font-size: 0.88rem; display: flex; align-items: flex-start; gap: 10px;
+    }
+    .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; box-shadow: var(--shadow-md);
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .card-header h2 { margin: 0; font-size: 1.12rem; font-weight: 700; color: var(--text); }
+    .card-subtitle { font-size: 0.8rem; color: var(--muted); font-weight: 500; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
     .preset-btn {
-      background: #e2e8f0;
-      color: #0f172a;
-      border: none;
-      padding: 6px 11px;
-      border-radius: 6px;
-      font-size: 0.82rem;
-      cursor: pointer;
-      font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #f1f5f9; color: #334155; border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 8px; font-size: 0.82rem;
+      cursor: pointer; font-weight: 600; transition: all 0.15s ease;
     }
-    .preset-btn:hover { background: #cbd5e1; }
-    .fields {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px 14px;
-    }
-    @media (max-width: 540px) {
-      .fields { grid-template-columns: 1fr; }
-    }
+    .preset-btn:hover { background: #e2e8f0; border-color: #cbd5e1; transform: translateY(-1px); }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+    @media (max-width: 560px) { .fields { grid-template-columns: 1fr; } }
     .field label {
-      display: block;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 4px;
+      display: flex; justify-content: space-between;
+      font-size: 0.83rem; font-weight: 600; color: #334155; margin-bottom: 5px;
     }
+    .field label span.unit { color: var(--muted); font-weight: 500; font-size: 0.78rem; }
     .field input, .field select {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      font-size: 0.94rem;
-      background: #fff;
+      width: 100%; padding: 9px 12px; border: 1px solid var(--input-border);
+      border-radius: 9px; font-size: 0.93rem; color: var(--text); background: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .field input:focus, .field select:focus {
-      outline: 2px solid #93c5fd;
-      border-color: var(--primary);
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
     }
-    .actions {
-      margin-top: 16px;
-      display: flex;
-      gap: 10px;
+    .actions { margin-top: 20px; display: flex; gap: 10px; align-items: center; }
+    .btn-primary {
+      flex: 1; background: var(--primary); color: #ffffff; border: none;
+      padding: 12px 18px; border-radius: 10px; font-size: 0.96rem;
+      font-weight: 600; cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
     }
-    .btn-submit {
-      flex: 1;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-size: 0.96rem;
-      font-weight: 600;
-      cursor: pointer;
+    .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-secondary {
+      background: #ffffff; color: #475569; border: 1px solid var(--input-border);
+      padding: 11px 16px; border-radius: 10px; font-size: 0.9rem;
+      font-weight: 600; cursor: pointer; transition: background 0.15s ease;
     }
-    .btn-submit:hover { background: var(--primary-hover); }
-    .alert-box {
-      padding: 14px;
-      border-radius: 9px;
-      border: 1px solid;
-      margin-bottom: 14px;
-    }
-    .alert-danger {
-      background: var(--danger-bg);
-      border-color: var(--danger-border);
-      color: var(--danger-text);
-    }
-    .alert-ok {
-      background: var(--ok-bg);
-      border-color: var(--ok-border);
-      color: var(--ok-text);
-    }
+    .btn-secondary:hover { background: #f1f5f9; }
+    .alert-box { border-radius: 12px; padding: 18px; border: 1px solid transparent; margin-bottom: 16px; }
+    .alert-danger { background: var(--danger-bg); border-color: #fecaca; border-left: 4px solid var(--danger-border); color: var(--danger-text); }
+    .alert-ok { background: var(--ok-bg); border-color: #bbf7d0; border-left: 4px solid var(--ok-border); color: var(--ok-text); }
     .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      margin-bottom: 8px;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.78rem;
+      font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
     }
-    .badge-danger { background: #dc2626; color: #fff; }
-    .badge-ok { background: #16a34a; color: #fff; }
-    .metric-big {
-      font-size: 1.9rem;
-      font-weight: 700;
-      margin: 4px 0;
-    }
+    .badge-danger { background: #fee2e2; color: #991b1b; }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .metric-big { font-size: 2.3rem; font-weight: 800; margin: 10px 0 4px; letter-spacing: -0.03em; }
     .progress-wrap {
-      position: relative;
-      height: 12px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 10px 0 6px;
+      position: relative; height: 10px; background: rgba(15, 23, 42, 0.08);
+      border-radius: 999px; overflow: hidden; margin: 14px 0 6px;
     }
-    .progress-fill {
-      height: 100%;
-      border-radius: 999px;
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .threshold-line { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #0f172a; opacity: 0.7; }
+    .scale-labels { font-size: 0.76rem; display: flex; justify-content: space-between; color: var(--muted); font-weight: 600; }
+    .decision-msg {
+      font-size: 0.92rem; margin: 0 0 14px; padding: 12px 14px;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; color: var(--text);
     }
-    .threshold-line {
-      position: absolute;
-      left: 50%;
-      top: 0;
-      bottom: 0;
-      width: 2px;
-      background: #0f172a;
-    }
-    .meta-list {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 10px;
-      padding-left: 16px;
-    }
-    .small-note {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 10px;
-    }
+    .meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .meta-item { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; text-align: center; }
+    .meta-item .meta-label { display: block; font-size: 0.72rem; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+    .meta-item .meta-val { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+    .small-note { font-size: 0.78rem; color: var(--muted); margin: 0; line-height: 1.45; }
+    .empty-state { text-align: center; padding: 28px 14px; color: var(--muted); }
+    .empty-icon { font-size: 2.2rem; margin-bottom: 10px; }
+    footer { margin-top: 28px; text-align: center; font-size: 0.8rem; color: var(--muted); }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>SmartDelivery ML &mdash; Estimation du risque de retard</h1>
-      <p>Prototype d'aide a la decision logistique avant expedition (pipeline scikit-learn / Joblib)</p>
+      <div class="brand">
+        <h1>SmartDelivery ML</h1>
+        <p>Estimation du risque de retard avant expédition (pipeline scikit-learn / Joblib)</p>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot"></span>
+        Modèle prêt • Seuil d'alerte {{ threshold }}
+      </div>
     </header>
 
     <div class="notice">
-      <strong>Cadre d'usage :</strong> Ce score assiste le responsable logistique avant expedition ; il ne remplace pas la decision humaine et une probabilite non calibree ne constitue pas une certitude.
+      <span>ℹ️</span>
+      <div>
+        <strong>Cadre d'usage :</strong> Ce score assiste le responsable logistique avant expédition ; il ne remplace pas la décision humaine et une probabilité non calibrée ne constitue pas une certitude.
+      </div>
     </div>
 
     <div class="grid">
       <div class="card">
-        <h2>Caracteristiques de la commande (9 variables)</h2>
-        <div class="presets">
-          <button type="button" class="preset-btn" onclick="fillPreset('risk')">Exemple a risque</button>
-          <button type="button" class="preset-btn" onclick="fillPreset('normal')">Exemple nominal</button>
-          <button type="button" class="preset-btn" onclick="fillPreset('invalid')">Exemple invalide</button>
+        <div class="card-header">
+          <h2>Caractéristiques de la commande</h2>
+          <span class="card-subtitle">9 variables métier</span>
         </div>
 
-        <form method="post" action="/" novalidate>
+        <div class="presets">
+          <button type="button" class="preset-btn" onclick="fillPreset('risk')">🔴 Exemple à risque</button>
+          <button type="button" class="preset-btn" onclick="fillPreset('normal')">🟢 Exemple nominal</button>
+          <button type="button" class="preset-btn" onclick="fillPreset('invalid')">⚠️ Exemple invalide</button>
+        </div>
+
+        <form method="post" action="/">
           <div class="fields">
             <div class="field">
-              <label for="distance_km">Distance (km)</label>
-              <input id="distance_km" name="distance_km" type="text" value="{{ form_data['distance_km'] }}">
+              <label for="distance_km">Distance <span class="unit">km</span></label>
+              <input id="distance_km" name="distance_km" type="text" value="{{ form_data['distance_km'] }}" required>
             </div>
             <div class="field">
-              <label for="poids_kg">Poids (kg)</label>
-              <input id="poids_kg" name="poids_kg" type="text" value="{{ form_data['poids_kg'] }}">
+              <label for="poids_kg">Poids <span class="unit">kg</span></label>
+              <input id="poids_kg" name="poids_kg" type="text" value="{{ form_data['poids_kg'] }}" required>
             </div>
             <div class="field">
               <label for="zone">Zone</label>
@@ -277,7 +236,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               </select>
             </div>
             <div class="field">
-              <label for="meteo">Meteo</label>
+              <label for="meteo">Météo</label>
               <select id="meteo" name="meteo">
                 {% for opt in categories['meteo'] %}
                 <option value="{{ opt }}" {% if form_data['meteo'] == opt %}selected{% endif %}>{{ opt }}</option>
@@ -285,7 +244,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               </select>
             </div>
             <div class="field">
-              <label for="type_vehicule">Type de vehicule</label>
+              <label for="type_vehicule">Type de véhicule</label>
               <select id="type_vehicule" name="type_vehicule">
                 {% for opt in categories['type_vehicule'] %}
                 <option value="{{ opt }}" {% if form_data['type_vehicule'] == opt %}selected{% endif %}>{{ opt }}</option>
@@ -293,64 +252,84 @@ HTML_TEMPLATE = """<!DOCTYPE html>
               </select>
             </div>
             <div class="field">
-              <label for="heure_expedition">Heure d'expedition (0-23 h)</label>
-              <input id="heure_expedition" name="heure_expedition" type="text" value="{{ form_data['heure_expedition'] }}">
+              <label for="heure_expedition">Heure d'expédition <span class="unit">0–23 h</span></label>
+              <input id="heure_expedition" name="heure_expedition" type="text" value="{{ form_data['heure_expedition'] }}" required>
             </div>
             <div class="field">
-              <label for="nombre_colis">Nombre de colis</label>
-              <input id="nombre_colis" name="nombre_colis" type="text" value="{{ form_data['nombre_colis'] }}">
+              <label for="nombre_colis">Nombre de colis <span class="unit">entier</span></label>
+              <input id="nombre_colis" name="nombre_colis" type="text" value="{{ form_data['nombre_colis'] }}" required>
             </div>
-            <div class="field">
-              <label for="delai_prevu_min">Delai prevu (min)</label>
-              <input id="delai_prevu_min" name="delai_prevu_min" type="text" value="{{ form_data['delai_prevu_min'] }}">
+            <div class="field" style="grid-column: 1 / -1;">
+              <label for="delai_prevu_min">Délai prévu <span class="unit">minutes</span></label>
+              <input id="delai_prevu_min" name="delai_prevu_min" type="text" value="{{ form_data['delai_prevu_min'] }}" required>
             </div>
           </div>
-
           <div class="actions">
-            <button type="submit" class="btn-submit">Estimer le risque de retard</button>
+            <button type="submit" class="btn-primary">Estimer le risque de retard</button>
+            <button type="button" class="btn-secondary" onclick="fillPreset('normal')">Réinitialiser</button>
           </div>
         </form>
       </div>
 
       <div class="card">
-        <h2>Resultat de l'analyse</h2>
+        <div class="card-header">
+          <h2>Résultat de l'analyse</h2>
+          <span class="card-subtitle">Inférence temps réel</span>
+        </div>
 
         {% if error %}
-        <div class="alert-box alert-danger" role="alert">
+        <div class="alert-box alert-danger">
           <span class="badge badge-danger">Erreur de validation</span>
-          <p style="margin: 6px 0 0;"><strong>Saisie invalide :</strong> {{ error }}</p>
+          <p style="margin: 10px 0 0; font-size: 0.92rem;"><strong>Saisie invalide :</strong> {{ error }}</p>
         </div>
-        <p class="small-note">Corrigez le champ signale puis relancez la prediction. Aucune estimation n'est produite sur des donnees incoherentes.</p>
+        <p class="small-note">Corrigez le champ signalé puis relancez la prédiction. Aucune estimation n'est produite sur des données incohérentes.</p>
         {% elif result %}
         <div class="alert-box {% if result['alerte'] %}alert-danger{% else %}alert-ok{% endif %}">
           <span class="badge {% if result['alerte'] %}badge-danger{% else %}badge-ok{% endif %}">
-            {% if result['alerte'] %}Alerte retard (&ge; {{ threshold }}){% else %}Risque modere (&lt; {{ threshold }}){% endif %}
+            {% if result['alerte'] %}Alerte retard (&ge; {{ threshold }}){% else %}Risque modéré (&lt; {{ threshold }}){% endif %}
           </span>
           <div class="metric-big">{{ result['probabilite_pct'] }} %</div>
-          <div><strong>Classe predite :</strong> {{ result['libelle_classe'] }} (classe {{ result['classe_predite'] }})</div>
+          <div style="font-size: 0.92rem;"><strong>Classe prédite :</strong> {{ result['libelle_classe'] }} (classe {{ result['classe_predite'] }})</div>
 
-          <div class="progress-wrap" title="Seuil d'alerte a 50 %">
-            <div class="progress-fill" style="width: {{ result['probabilite_pct'] }}%; background: {% if result['alerte'] %}#dc2626{% else %}#16a34a{% endif %};"></div>
+          <div class="progress-wrap" title="Seuil d'alerte à 50 %">
+            <div class="progress-fill" style="width: {{ result['probabilite_pct'] }}%; background: {% if result['alerte'] %}#ef4444{% else %}#22c55e{% endif %};"></div>
             <div class="threshold-line"></div>
           </div>
-          <div style="font-size: 0.78rem; display: flex; justify-content: space-between;">
+          <div class="scale-labels">
             <span>0 %</span><span>Seuil 50 %</span><span>100 %</span>
           </div>
         </div>
 
-        <p style="font-size: 0.92rem; margin: 0;">{{ result['message_decision'] }}</p>
+        <div class="decision-msg">{{ result['message_decision'] }}</div>
 
-        <ul class="meta-list">
-          <li>Probabilite brute : {{ result['probabilite_retard'] }}</li>
-          <li>Seuil d'alerte applique : {{ result['seuil_alerte'] }}</li>
-          <li>Temps d'inference mesure : {{ result['latence_ms'] }} ms</li>
-        </ul>
-        <p class="small-note">Limite : modele entraine sur donnees synthetiques (livraisons.csv, n=2000). Probabilite non calibree.</p>
+        <div class="meta-grid">
+          <div class="meta-item">
+            <span class="meta-label">Probabilité</span>
+            <span class="meta-val">{{ result['probabilite_retard'] }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Seuil</span>
+            <span class="meta-val">{{ result['seuil_alerte'] }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Latence</span>
+            <span class="meta-val">{{ result['latence_ms'] }} ms</span>
+          </div>
+        </div>
+        <p class="small-note">Limite : modèle entraîné sur données synthétiques (livraisons.csv, n=2000). Probabilité non calibrée.</p>
         {% else %}
-        <p style="color: var(--muted);">Renseignez les 9 variables de la commande puis cliquez sur <strong>Estimer le risque de retard</strong> pour obtenir la classe predite, la probabilite et l'alerte au seuil de 0,5.</p>
+        <div class="empty-state">
+          <div class="empty-icon">📦</div>
+          <p style="margin: 0 0 8px; font-weight: 600; color: var(--text);">En attente d'analyse</p>
+          <p style="margin: 0; font-size: 0.88rem;">Renseignez les 9 variables de la commande puis cliquez sur <strong>Estimer le risque de retard</strong> pour obtenir la classe prédite, la probabilité et l'alerte au seuil de 0,5.</p>
+        </div>
         {% endif %}
       </div>
     </div>
+
+    <footer>
+      SmartDelivery ML — Prototype d'aide à la décision logistique • API disponible sur <code>POST /api/predict</code>
+    </footer>
   </div>
 
   <script>
