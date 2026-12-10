@@ -32,61 +32,56 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <title>SmartDelivery ML — Prédiction du risque de retard</title>
   <style>
     :root {
-      --bg: #f8fafc;
-      --bg-accent: #eef2ff;
+      --bg: #f4f6f8;
       --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #4f46e5;
-      --primary-hover: #4338ca;
-      --border: #e2e8f0;
-      --input-border: #cbd5e1;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #1f2937;
+      --primary-hover: #111827;
+      --border: #e5e7eb;
+      --input-border: #d1d5db;
       --danger-bg: #fef2f2;
-      --danger-border: #ef4444;
+      --danger-border: #dc2626;
       --danger-text: #991b1b;
       --ok-bg: #f0fdf4;
-      --ok-border: #22c55e;
+      --ok-border: #16a34a;
       --ok-text: #166534;
       --warn-bg: #fffbeb;
-      --warn-border: #f59e0b;
+      --warn-border: #d97706;
       --warn-text: #92400e;
-      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top right, var(--bg-accent) 0%, var(--bg) 45%);
+      background: var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.5;
       min-height: 100vh;
     }
-    .container { max-width: 1080px; margin: 0 auto; padding: 28px 20px 48px; }
+    .container { max-width: 1060px; margin: 0 auto; padding: 28px 20px 44px; }
     header {
-      background: linear-gradient(135deg, #0f172a 0%, #312e81 60%, #4338ca 100%);
+      background: #111827;
       color: #ffffff;
-      padding: 24px 28px;
-      border-radius: 16px;
-      margin-bottom: 20px;
-      box-shadow: var(--shadow-md);
+      padding: 22px 26px;
+      border-radius: 8px;
+      margin-bottom: 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 16px;
     }
-    .brand { display: flex; flex-direction: column; gap: 4px; }
-    header h1 { margin: 0; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
-    header p { margin: 0; color: #c7d2fe; font-size: 0.92rem; }
+    .brand { display: flex; flex-direction: column; gap: 3px; }
+    header h1 { margin: 0; font-size: 1.35rem; font-weight: 600; letter-spacing: -0.01em; }
+    header p { margin: 0; color: #9ca3af; font-size: 0.88rem; }
     .status-pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      padding: 7px 14px; border-radius: 999px;
-      font-size: 0.82rem; font-weight: 600; color: #f8fafc;
-      backdrop-filter: blur(6px);
+      background: #1f2937;
+      border: 1px solid #374151;
+      padding: 6px 12px; border-radius: 6px;
+      font-size: 0.8rem; font-weight: 500; color: #e5e7eb;
     }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
     .notice {
       background: var(--warn-bg); border: 1px solid #fde68a;
       border-left: 4px solid var(--warn-border); color: var(--warn-text);
@@ -184,13 +179,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <p>Estimation du risque de retard avant expédition (pipeline scikit-learn / Joblib)</p>
       </div>
       <div class="status-pill">
-        <span class="status-dot"></span>
-        Modèle prêt • Seuil d'alerte {{ threshold }}
+        Modèle prêt | Seuil d'alerte {{ threshold }}
       </div>
     </header>
 
     <div class="notice">
-      <span>ℹ️</span>
       <div>
         <strong>Cadre d'usage :</strong> Ce score assiste le responsable logistique avant expédition ; il ne remplace pas la décision humaine et une probabilité non calibrée ne constitue pas une certitude.
       </div>
@@ -204,9 +197,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         </div>
 
         <div class="presets">
-          <button type="button" class="preset-btn" onclick="fillPreset('risk')">🔴 Exemple à risque</button>
-          <button type="button" class="preset-btn" onclick="fillPreset('normal')">🟢 Exemple nominal</button>
-          <button type="button" class="preset-btn" onclick="fillPreset('invalid')">⚠️ Exemple invalide</button>
+          <button type="button" class="preset-btn" onclick="fillPreset('risk')">Exemple à risque</button>
+          <button type="button" class="preset-btn" onclick="fillPreset('normal')">Exemple nominal</button>
+          <button type="button" class="preset-btn" onclick="fillPreset('invalid')">Exemple invalide</button>
         </div>
 
         <form method="post" action="/">
@@ -319,8 +312,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <p class="small-note">Limite : modèle entraîné sur données synthétiques (livraisons.csv, n=2000). Probabilité non calibrée.</p>
         {% else %}
         <div class="empty-state">
-          <div class="empty-icon">📦</div>
-          <p style="margin: 0 0 8px; font-weight: 600; color: var(--text);">En attente d'analyse</p>
+          <p style="margin: 0 0 6px; font-weight: 600; color: var(--text);">En attente d'analyse</p>
           <p style="margin: 0; font-size: 0.88rem;">Renseignez les 9 variables de la commande puis cliquez sur <strong>Estimer le risque de retard</strong> pour obtenir la classe prédite, la probabilité et l'alerte au seuil de 0,5.</p>
         </div>
         {% endif %}
