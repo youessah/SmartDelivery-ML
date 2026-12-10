@@ -1,0 +1,131 @@
+{
+  "generated_at_utc": "2026-12-10T12:39:47.459048+00:00",
+  "dataset": {
+    "path": "C:\\Users\\j-store\\Downloads\\cc\\data\\livraisons.csv",
+    "rows": 2000,
+    "columns": 11,
+    "excluded_columns": [
+      "id_commande",
+      "retard"
+    ],
+    "features_used": [
+      "distance_km",
+      "poids_kg",
+      "zone",
+      "trafic",
+      "meteo",
+      "type_vehicule",
+      "heure_expedition",
+      "nombre_colis",
+      "delai_prevu_min"
+    ],
+    "dtypes": {
+      "id_commande": "int64",
+      "distance_km": "float64",
+      "poids_kg": "float64",
+      "zone": "object",
+      "trafic": "object",
+      "meteo": "object",
+      "type_vehicule": "object",
+      "heure_expedition": "int64",
+      "nombre_colis": "int64",
+      "delai_prevu_min": "int64",
+      "retard": "int64"
+    },
+    "missing_values": {
+      "id_commande": 0,
+      "distance_km": 0,
+      "poids_kg": 35,
+      "zone": 0,
+      "trafic": 0,
+      "meteo": 0,
+      "type_vehicule": 0,
+      "heure_expedition": 0,
+      "nombre_colis": 0,
+      "delai_prevu_min": 0,
+      "retard": 0
+    },
+    "duplicate_rows": 0,
+    "target_distribution": {
+      "0": 1076,
+      "1": 924
+    },
+    "train_rows": 1600,
+    "test_rows": 400
+  },
+  "cv_folds": 5,
+  "random_state": 42,
+  "alert_threshold": 0.5,
+  "cv_results": {
+    "LogisticRegression": {
+      "accuracy": {
+        "mean": 0.6937,
+        "std": 0.0106
+      },
+      "precision_retard": {
+        "mean": 0.6821,
+        "std": 0.022
+      },
+      "recall_retard": {
+        "mean": 0.6346,
+        "std": 0.0321
+      },
+      "f1_retard": {
+        "mean": 0.6566,
+        "std": 0.013
+      },
+      "roc_auc": {
+        "mean": 0.7605,
+        "std": 0.0113
+      }
+    },
+    "RandomForestClassifier": {
+      "accuracy": {
+        "mean": 0.6712,
+        "std": 0.0179
+      },
+      "precision_retard": {
+        "mean": 0.6564,
+        "std": 0.0252
+      },
+      "recall_retard": {
+        "mean": 0.6076,
+        "std": 0.0229
+      },
+      "f1_retard": {
+        "mean": 0.6306,
+        "std": 0.0177
+      },
+      "roc_auc": {
+        "mean": 0.7193,
+        "std": 0.0154
+      }
+    }
+  },
+  "selected_model": "LogisticRegression",
+  "test_results": {
+    "accuracy": 0.695,
+    "precision_retard": 0.6821,
+    "recall_retard": 0.6378,
+    "f1_retard": 0.6592,
+    "roc_auc": 0.7753,
+    "confusion_matrix": {
+      "tn": 160,
+      "fp": 55,
+      "fn": 67,
+      "tp": 118
+    },
+    "batch_400_latency_ms": 11.044,
+    "single_prediction_mean_ms": 9.794,
+    "single_prediction_max_ms": 10.908
+  },
+  "artifacts": {
+    "pipeline_joblib": "C:\\Users\\j-store\\Downloads\\cc\\models\\pipeline.joblib",
+    "figures": [
+      "C:\\Users\\j-store\\Downloads\\cc\\docs\\figures\\cv_comparison.png",
+      "C:\\Users\\j-store\\Downloads\\cc\\docs\\figures\\confusion_matrix.png",
+      "C:\\Users\\j-store\\Downloads\\cc\\docs\\figures\\roc_curve.png",
+      "C:\\Users\\j-store\\Downloads\\cc\\docs\\figures\\feature_coefficients.png"
+    ]
+  }
+}
